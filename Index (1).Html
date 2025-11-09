@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wide to Non-Wide Converter - Amazon</title>
+    <link rel="icon" href="https://www.amazon.com/favicon.ico">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amazon Ember', Arial, sans-serif;
+            background: linear-gradient(135deg, #FF9900 0%, #146eb4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Logo Section */
+        .logo-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .amazon-logo {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #232F3E;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 3px dashed #FF9900;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #146eb4;
+            background: #f0f7ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #146eb4;
+            background: #e8f4ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #FF9900;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #999;
+            font-size: 14px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #FF9900;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .info-box.show {
+            display: block;
+        }
+
+        .info-box.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: #FF9900;
+            margin-bottom: 8px;
+        }
+
+        .info-content {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #FF9900 0%, #146eb4 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF9900 0%, #146eb4 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 153, 0, 0.3);
+        }
+
+        .btn.show {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar.show {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9900 0%, #146eb4 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .users-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f8f9ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .user-tag {
+            display: inline-block;
+            background: #FF9900;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            margin: 3px;
+            font-size: 12px;
+        }
+
+        .columns-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .column-item {
+            padding: 4px 0;
+            font-family: 'Courier New', monospace;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .column-item:last-child {
+            border-bottom: none;
+        }
+
+        .column-number {
+            display: inline-block;
+            width: 40px;
+            color: #FF9900;
+            font-weight: 600;
+        }
+
+        .column-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .column-type {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+
+        .base-col {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .user-col {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            text-align: center;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            text-align: center;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .column-info {
+            background: #fff3cd;
+            border-left: 4px solid #FF9900;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .search-box {
+            margin: 10px 0;
+            padding: 10px;
+            width: 100%;
+            border: 2px solid #FF9900;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #146eb4;
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .highlight {
+            background: #FFEB3B;
+            font-weight: bold;
+        }
+
+        .raw-columns {
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #ddd;
+        }
+
+        .footer-branding {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Amazon Logo Header -->
+    <div class="logo-header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg"
+             alt="Amazon Logo"
+             class="amazon-logo">
+    </div>
+
+    <h1>📊 Wide to Non-Wide Converter</h1>
+    <p class="subtitle">Deep scan - Shows EXACT column names as they appear in your file</p>
+
+    <div class="column-info">
+        <strong>✓ Exact Name Preservation:</strong> All column names will be preserved exactly as they appear in your Excel file (including capitalization and spaces).
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📁</div>
+        <div class="upload-text">Click or Drag & Drop Excel File</div>
+        <div class="upload-subtext">Supports .xlsx and .xls files</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="info-box" id="rawColumnsBox">
+        <div class="info-title">🔍 ALL Columns Found in File (Raw List)</div>
+        <div class="raw-columns" id="rawColumnsList"></div>
+    </div>
+
+    <div class="info-box" id="infoBox">
+        <div class="info-title">📋 File Information</div>
+        <div class="info-content" id="infoContent"></div>
+    </div>
+
+    <div class="stats" id="stats" style="display: none;">
+        <div class="stat-card">
+            <div class="stat-number" id="rowCount">0</div>
+            <div class="stat-label">Original Rows</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="colCount">0</div>
+            <div class="stat-label">Wide Columns Found</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="userCount">0</div>
+            <div class="stat-label">Users Found</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="newRowCount">0</div>
+            <div class="stat-label">New Rows</div>
+        </div>
+    </div>
+
+    <div class="info-box" id="usersBox">
+        <div class="info-title">👥 Detected Users</div>
+        <div class="users-list" id="usersList"></div>
+    </div>
+
+    <div class="info-box" id="baseColumnsBox">
+        <div class="info-title">📊 Base Columns</div>
+        <input type="text" class="search-box" id="baseSearch" placeholder="Search base columns (try: amazon, search, parent, sold, etc.)...">
+        <div class="columns-list" id="baseColumnsList"></div>
+    </div>
+
+    <div class="info-box" id="userColumnsBox">
+        <div class="info-title">👤 User-Specific Columns</div>
+        <input type="text" class="search-box" id="userSearch" placeholder="Search user columns...">
+        <div class="columns-list" id="userColumnsList"></div>
+    </div>
+
+    <div class="info-box" id="columnsBox">
+        <div class="info-title">📊 Complete Output Column Order</div>
+        <input type="text" class="search-box" id="columnSearch" placeholder="Search all columns...">
+        <div class="columns-list" id="columnsList"></div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        ✅ Transformation complete! All columns included with exact names. Click download.
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <button class="btn" id="downloadBtn">
+        ⬇️ Download Non-Wide Format
+    </button>
+
+    <div class="footer-branding">
+        Powered by Amazon | Data Conversion Tool
+    </div>
+</div>
+
+<script>
+    let transformedData = null;
+    let originalFileName = '';
+    let detectedColumnOrder = [];
+    let allBaseColumns = [];
+    let allUserColumns = [];
+    let allRawColumns = [];
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const infoBox = document.getElementById('infoBox');
+    const infoContent = document.getElementById('infoContent');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const stats = document.getElementById('stats');
+    const usersBox = document.getElementById('usersBox');
+    const usersList = document.getElementById('usersList');
+    const rawColumnsBox = document.getElementById('rawColumnsBox');
+    const rawColumnsList = document.getElementById('rawColumnsList');
+    const baseColumnsBox = document.getElementById('baseColumnsBox');
+    const baseColumnsList = document.getElementById('baseColumnsList');
+    const userColumnsBox = document.getElementById('userColumnsBox');
+    const userColumnsList = document.getElementById('userColumnsList');
+    const columnsBox = document.getElementById('columnsBox');
+    const columnsList = document.getElementById('columnsList');
+    const successMessage = document.getElementById('successMessage');
+    const errorMessage = document.getElementById('errorMessage');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFile(e.target.files[0]);
+        }
+    });
+
+    downloadBtn.addEventListener('click', downloadFile);
+
+    // Search functionality with highlighting
+    function setupSearch() {
+        ['baseSearch', 'userSearch', 'columnSearch'].forEach(searchId => {
+            const searchBox = document.getElementById(searchId);
+            if (searchBox) {
+                searchBox.addEventListener('input', (e) => {
+                    const listId = searchId.replace('Search', 'ColumnsList');
+                    filterAndHighlight(listId, e.target.value);
+                });
+            }
+        });
+    }
+
+    function filterAndHighlight(listId, searchTerm) {
+        const list = document.getElementById(listId);
+        if (!list) return;
+        const items = list.getElementsByClassName('column-item');
+        const term = searchTerm.toLowerCase();
+
+        Array.from(items).forEach(item => {
+            const nameSpan = item.querySelector('.column-name');
+            if (!nameSpan) return;
+
+            const originalText = nameSpan.getAttribute('data-original') || nameSpan.textContent;
+            if (!nameSpan.getAttribute('data-original')) {
+                nameSpan.setAttribute('data-original', originalText);
+            }
+
+            if (term === '') {
+                nameSpan.textContent = originalText;
+                item.style.display = '';
+            } else {
+                const lowerText = originalText.toLowerCase();
+                if (lowerText.includes(term)) {
+                    const regex = new RegExp(`(${term})`, 'gi');
+                    nameSpan.innerHTML = originalText.replace(regex, '<span class="highlight">$1</span>');
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function handleFile(file) {
+        if (!file.name.match(/\.(xlsx|xls)$/)) {
+            showError('Please upload a valid Excel file (.xlsx or .xls)');
+            return;
+        }
+
+        originalFileName = file.name.replace(/\.(xlsx|xls)$/, '');
+        showProgress(true);
+        hideError();
+        successMessage.classList.remove('show');
+        downloadBtn.classList.remove('show');
+        columnsBox.classList.remove('show');
+        baseColumnsBox.classList.remove('show');
+        userColumnsBox.classList.remove('show');
+        rawColumnsBox.classList.remove('show');
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                processExcel(e.target.result);
+            } catch (error) {
+                showError('Error processing file: ' + error.message);
+                showProgress(false);
+                console.error(error);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function processExcel(data) {
+        updateProgress(20);
+
+        const workbook = XLSX.read(data, {
+            type: 'array',
+            cellDates: false,
+            cellNF: false,
+            cellText: false
+        });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        const range = XLSX.utils.decode_range(firstSheet['!ref']);
+        console.log('Sheet range:', firstSheet['!ref']);
+
+        const jsonData = XLSX.utils.sheet_to_json(firstSheet, {
+            defval: null,
+            raw: false,
+            blankrows: false,
+            header: 1
+        });
+
+        const headers = jsonData[0] || [];
+        console.log('Headers from first row:', headers);
+
+        const dataRows = jsonData.slice(1).map(row => {
+            const obj = {};
+            headers.forEach((header, index) => {
+                if (header) {
+                    obj[header] = row[index] !== undefined ? row[index] : null;
+                }
+            });
+            return obj;
+        });
+
+        updateProgress(40);
+
+        if (dataRows.length === 0) {
+            showError('The Excel file appears to be empty');
+            showProgress(false);
+            return;
+        }
+
+        console.log(`Processing ${dataRows.length} data rows...`);
+        console.log('Sample first row:', dataRows[0]);
+
+        const allColumns = headers.filter(h => h && h.trim() !== '');
+        allRawColumns = [...allColumns];
+
+        console.log(`Total columns found: ${allColumns.length}`);
+        console.log('All columns:', allColumns);
+
+        displayRawColumns(allColumns);
+
+        updateProgress(60);
+
+        const userPattern = /^([a-z]+[0-9]*)_(.+)$/i;
+        const userIds = new Set();
+        const userSpecificColsMap = new Map();
+        const baseColumns = [];
+
+        allColumns.forEach(col => {
+            const match = col.match(userPattern);
+            if (match) {
+                const userId = match[1];
+                const colName = match[2];
+                userIds.add(userId);
+
+                if (!userSpecificColsMap.has(colName)) {
+                    userSpecificColsMap.set(colName, []);
+                }
+                userSpecificColsMap.get(colName).push(userId);
+            } else {
+                baseColumns.push(col);
+            }
+        });
+
+        const userSpecificCols = Array.from(userSpecificColsMap.keys());
+
+        console.log(`Base columns: ${baseColumns.length}`, baseColumns);
+        console.log(`User IDs: ${userIds.size}`, Array.from(userIds));
+        console.log(`User-specific columns: ${userSpecificCols.length}`, userSpecificCols);
+
+        allBaseColumns = baseColumns;
+        allUserColumns = userSpecificCols;
+
+        updateProgress(70);
+
+        const nonwideData = [];
+
+        dataRows.forEach((row, rowIndex) => {
+            Array.from(userIds).sort().forEach(userId => {
+                const newRow = {};
+
+                newRow['userId'] = userId;
+
+                baseColumns.forEach(col => {
+                    newRow[col] = row[col] !== undefined ? row[col] : null;
+                });
+
+                userSpecificCols.forEach(colName => {
+                    const wideCol = `${userId}_${colName}`;
+                    if (allColumns.includes(wideCol) && row[wideCol] !== undefined) {
+                        newRow[colName] = row[wideCol];
+                    } else {
+                        newRow[colName] = null;
+                    }
+                });
+
+                nonwideData.push(newRow);
+            });
+
+            if (rowIndex % 10 === 0) {
+                updateProgress(70 + (rowIndex / dataRows.length) * 20);
+            }
+        });
+
+        updateProgress(90);
+
+        detectedColumnOrder = ['userId', ...baseColumns, ...userSpecificCols];
+
+        console.log('Final column order:', detectedColumnOrder);
+        console.log('Total output columns:', detectedColumnOrder.length);
+        console.log('Sample output row:', nonwideData[0]);
+
+        transformedData = nonwideData;
+
+        displayStats(dataRows.length, allColumns.length, userIds.size, nonwideData.length);
+        displayUsers(Array.from(userIds).sort());
+        displayBaseColumns(baseColumns);
+        displayUserColumns(userSpecificCols);
+        displayColumns(detectedColumnOrder, baseColumns, userSpecificCols);
+
+        updateProgress(100);
+
+        setTimeout(() => {
+            showProgress(false);
+            successMessage.classList.add('show');
+            downloadBtn.classList.add('show');
+            setupSearch();
+        }, 300);
+
+        infoContent.innerHTML = `
+            <strong>File:</strong> ${originalFileName}<br>
+            <strong>Total Rows Scanned:</strong> ${dataRows.length}<br>
+            <strong>Total Columns in Wide Format:</strong> ${allColumns.length}<br>
+            <strong>Base Columns:</strong> ${baseColumns.length}<br>
+            <strong>User-Specific Column Types:</strong> ${userSpecificCols.length}<br>
+            <strong>Users Found:</strong> ${userIds.size}<br>
+            <strong>Output Rows:</strong> ${dataRows.length} × ${userIds.size} = ${nonwideData.length}<br>
+            <strong>Output Columns:</strong> ${detectedColumnOrder.length}
+        `;
+        infoBox.classList.add('show');
+    }
+
+    function displayRawColumns(columns) {
+        rawColumnsList.innerHTML = columns.map((col, idx) =>
+            `<div><strong>${idx + 1}.</strong> "${col}"</div>`
+        ).join('');
+        rawColumnsBox.classList.add('show');
+    }
+
+    function displayStats(origRows, origCols, users, newRows) {
+        document.getElementById('rowCount').textContent = origRows;
+        document.getElementById('colCount').textContent = origCols;
+        document.getElementById('userCount').textContent = users;
+        document.getElementById('newRowCount').textContent = newRows;
+        stats.style.display = 'grid';
+    }
+
+    function displayUsers(users) {
+        usersList.innerHTML = users.map(user =>
+            `<span class="user-tag">${user}</span>`
+        ).join('');
+        usersBox.classList.add('show');
+    }
+
+    function displayBaseColumns(baseColumns) {
+        baseColumnsBox.querySelector('.info-title').textContent = `📊 Base Columns (${baseColumns.length})`;
+        baseColumnsList.innerHTML = baseColumns.map((col, index) =>
+            `<div class="column-item">
+                <span class="column-number">${index + 1}.</span>
+                <span class="column-name">"${col}"</span>
+            </div>`
+        ).join('');
+        baseColumnsBox.classList.add('show');
+    }
+
+    function displayUserColumns(userColumns) {
+        userColumnsBox.querySelector('.info-title').textContent = `👤 User-Specific Columns (${userColumns.length})`;
+        userColumnsList.innerHTML = userColumns.map((col, index) =>
+            `<div class="column-item">
+                <span class="column-number">${index + 1}.</span>
+                <span class="column-name">"${col}"</span>
+            </div>`
+        ).join('');
+        userColumnsBox.classList.add('show');
+    }
+
+    function displayColumns(columns, baseColumns, userColumns) {
+        columnsBox.querySelector('.info-title').textContent = `📊 Complete Output Column Order (${columns.length})`;
+        columnsList.innerHTML = columns.map((col, index) => {
+            let badge = '';
+            if (col === 'userId') {
+                badge = '<span class="column-type" style="background: #FF9900; color: white;">USER ID</span>';
+            } else if (baseColumns.includes(col)) {
+                badge = '<span class="column-type base-col">BASE</span>';
+            } else if (userColumns.includes(col)) {
+                badge = '<span class="column-type user-col">USER-SPECIFIC</span>';
+            }
+            return `<div class="column-item">
+                <span class="column-number">${index + 1}.</span>
+                <span class="column-name">"${col}"</span> ${badge}
+            </div>`;
+        }).join('');
+        columnsBox.classList.add('show');
+    }
+
+    function downloadFile() {
+        if (!transformedData || transformedData.length === 0) return;
+
+        const ws = XLSX.utils.json_to_sheet(transformedData, {
+            header: detectedColumnOrder
+        });
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'NonWide');
+
+        const fileName = `${originalFileName}_nonwide.xlsx`;
+        XLSX.writeFile(wb, fileName);
+    }
+
+    function showProgress(show) {
+        if (show) {
+            progressBar.classList.add('show');
+        } else {
+            progressBar.classList.remove('show');
+            progressFill.style.width = '0%';
+        }
+    }
+
+    function updateProgress(percent) {
+        progressFill.style.width = percent + '%';
+    }
+
+    function showError(message) {
+        errorMessage.textContent = '❌ ' + message;
+        errorMessage.classList.add('show');
+    }
+
+    function hideError() {
+        errorMessage.classList.remove('show');
+    }
+</script>
+</body>
+</html><script>
+(function() {
+  var ws = new WebSocket('ws://' + window.location.host + 
+             '/jb-server-page?reloadMode=RELOAD_ON_SAVE&'+
+             'referrer=' + encodeURIComponent(window.location.pathname));
+  ws.onmessage = function (msg) {
+      if (msg.data === 'reload') {
+          window.location.reload();
+      }
+      if (msg.data.startsWith('update-css ')) {
+          var messageId = msg.data.substring(11);
+          var links = document.getElementsByTagName('link');
+          for (var i = 0; i < links.length; i++) {
+              var link = links[i];
+              if (link.rel !== 'stylesheet') continue;
+              var clonedLink = link.cloneNode(true);
+              var newHref = link.href.replace(/(&|\?)jbUpdateLinksId=\d+/, "$1jbUpdateLinksId=" + messageId);
+              if (newHref !== link.href) {
+                clonedLink.href = newHref;
+              }
+              else {
+                var indexOfQuest = newHref.indexOf('?');
+                if (indexOfQuest >= 0) {
+                  // to support ?foo#hash 
+                  clonedLink.href = newHref.substring(0, indexOfQuest + 1) + 'jbUpdateLinksId=' + messageId + '&' + 
+                                    newHref.substring(indexOfQuest + 1);
+                }
+                else {
+                  clonedLink.href += '?' + 'jbUpdateLinksId=' + messageId;
+                }
+              }
+              link.replaceWith(clonedLink);
+          }
+      }
+  };
+})();
+</script>
